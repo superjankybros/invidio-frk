@@ -100,7 +100,7 @@ stick is written to: a disk that carries FreeTNU's ISO image.
 |---|---|---|
 | Intel, up to Raptor Lake | `i915` | runs on one laptop |
 | Intel Lunar Lake, Battlemage and later | `xe` | tested with a simulated chip |
-| AMD | `amdgpu`, `radeon` | not tested on a real card |
+| AMD | `amdgpu`, `radeon` | on request (`amdgpu=on` in `/etc/gfx.conf`); not seen at work on a real card |
 | NVIDIA GTX 16, RTX 20 and later | `nvidia-open`: NVIDIA's open kernel modules; `nvidia`: NVIDIA's binary resource manager | load; not yet seen to start a real card |
 | any NVIDIA | `nouveau` | tried on a simulated card only; never chosen by itself |
 | QEMU, VirtualBox, VMware | `bochs`, or the firmware framebuffer | drawn by the CPU |
