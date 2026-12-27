@@ -37,6 +37,8 @@ fn role(g: &Gpu) -> String {
         (true, "simpledrm") => String::from("display: native resolution through the firmware framebuffer (simpledrm)"),
         (true, "none") => String::from("display: text mode only, the firmware gave no framebuffer"),
         (_, "none") => String::from("no driver: the GPU is idle"),
+        (_, d) if g.render == "host" => format!("kernel driver: {}, 3D through the host of the virtual machine", d),
+        (_, d) if g.render == "none" => format!("kernel driver: {}, without 3D (the host offers none)", d),
         (_, d) => format!("kernel driver: {}", d),
     }
 }

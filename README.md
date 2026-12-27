@@ -69,8 +69,8 @@ this order:
    shows it;
 3. nothing is configured, or `driver=auto`: the driver the kernel runs the
    display's GPU with (`driver=` of its line in `/proc/driver/gpu`), if the
-   registry knows it; software rendering while that is the firmware
-   framebuffer.
+   registry knows it and it draws; software rendering while that is the
+   firmware framebuffer, or a virtual machine's display without 3D.
 
 So a system needs no configuration to use a GPU driver once the kernel has
 one for its hardware, and `driver=software` keeps it off. The settings are
@@ -103,6 +103,8 @@ stick is written to: a disk that carries FreeTNU's ISO image.
 | AMD | `amdgpu`, `radeon` | on request (`amdgpu=on` in `/etc/gfx.conf`); not seen at work on a real card |
 | NVIDIA GTX 16, RTX 20 and later | `nvidia-open`: NVIDIA's open kernel modules; `nvidia`: NVIDIA's binary resource manager | load; not yet seen to start a real card |
 | any NVIDIA | `nouveau` | tried on a simulated card only; never chosen by itself |
+| virtio-gpu (QEMU, virt-manager, GNOME Boxes) with 3D | `virtio_gpu` | drawn by the host's graphics card (OpenGL); tested with QEMU and virglrenderer |
+| virtio-gpu without 3D | `virtio_gpu` | drawn by the CPU; the host shows the pointer |
 | QEMU, VirtualBox, VMware | `bochs`, or the firmware framebuffer | drawn by the CPU |
 
 An NVIDIA card that does not start says why: `invidio` prints it, and
@@ -143,9 +145,13 @@ administrator) add drivers, or replace the one with the same id:
     env=NAME=VALUE                  for graphical sessions; repeatable
     unsupported=...                 shown while the kernel does not have the driver;
                                     {branch} is NVIDIA's driver branch for the GPU
+    no3d=...                        shown while the kernel's driver shows pictures and
+                                    cannot draw them (`render=none`)
 
 A driver is usable when the kernel names it on the `drivers:` line of
-`/proc/driver/gpu` (or reports it as the `driver=` of a GPU). A new kernel
+`/proc/driver/gpu` (or reports it as the `driver=` of a GPU), and does not say
+`render=none` for the GPU: a virtual machine's display has 3D only if its host
+offers it. A new kernel
 driver only has to do that: `invidio`, both installers and the boot then offer
 and use it. A file with a mistake is reported and ignored.
 
@@ -174,7 +180,7 @@ installs `/usr/bin/invidio`.
 to see what invidio does on hardware you do not have. It works with the commands
 that only read, with `--dry-run`, and with `setup --root`. `tests/proc` has
 samples: a Tiger Lake laptop with an RTX 3050, an NVIDIA-only and an AMD
-desktop, QEMU, no GPU, all NVIDIA generations since Kepler, and a future kernel
+desktop, QEMU (also virtio-gpu with and without 3D), no GPU, all NVIDIA generations since Kepler, and a future kernel
 with nouveau. On FreeTNU, as root:
 
     sh tests/run.sh

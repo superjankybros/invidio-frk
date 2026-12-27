@@ -102,6 +102,11 @@ says "^driver=i915" "  i915 is used"
 says "the kernel's i915 driver runs 00:02.0" "  with the reason"
 status 0 "two GPUs with drivers" $sel --proc-file $future
 says "^driver=i915" "  the one of the display counts"
+status 0 "a virtual machine whose host draws" $sel --proc-file $here/proc/virtio-gpu-3d.txt
+says "^driver=virtio_gpu" "  virtio_gpu is used"
+status 0 "a virtual machine whose host does not" $sel --proc-file $here/proc/virtio-gpu-2d.txt
+says "^driver=software" "  software rendering"
+says "without 3D" "  with the reason"
 status 0 "safe graphics boot" $sel --proc-file $safe
 says "^driver=software" "  software rendering"
 says "gfx=safe" "  with the reason"
@@ -115,6 +120,11 @@ echo driver=i915 > $tmp/auto/etc/invidio.conf
 status 0 "driver=i915 on a kernel without it" $sel --proc-file $laptop
 says "^driver=software" "  falls back to software rendering"
 says "^problem=driver 'i915' is not usable" "  and says why"
+echo driver=virtio_gpu > $tmp/auto/etc/invidio.conf
+status 0 "driver=virtio_gpu where the host has stopped to draw" $sel --proc-file $here/proc/virtio-gpu-2d.txt
+says "^driver=software" "  falls back to software rendering"
+says "^problem=.*The host offers this virtual machine no 3D" "  and says why"
+echo driver=i915 > $tmp/auto/etc/invidio.conf
 status 0 "driver=i915 on a safe graphics boot" $sel --proc-file $safe
 says "^driver=software" "  software rendering"
 if grep -q "^problem=" $tmp/log; then bad "  which is not a problem"; cat $tmp/log; else ok "  which is not a problem"; fi

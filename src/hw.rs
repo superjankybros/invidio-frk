@@ -22,6 +22,9 @@ pub struct Gpu {
     pub power: String,
     /// the kernel driver bound to it ("none": nobody uses it)
     pub driver: String,
+    /// "none": that driver shows pictures and cannot calculate them (a virtual
+    /// machine whose host offers no 3D)
+    pub render: String,
     /// NVIDIA on Linux, as information: driver branch, open kernel modules (yes, no, only)
     pub branch: &'static str,
     pub open: &'static str,
@@ -121,7 +124,7 @@ fn gpu(line: &str) -> Gpu {
     };
     let vendor = get("vendor");
     let vendor = if vendor.is_empty() || vendor == "other" { vendor_name(ven).map(String::from).unwrap_or(String::from("other")) } else { vendor };
-    Gpu { addr, vendor, id, ven, dev, name, class, boot: get("boot_display") == "1", power: get("power"), driver: get("driver"), branch, open }
+    Gpu { addr, vendor, id, ven, dev, name, class, boot: get("boot_display") == "1", power: get("power"), driver: get("driver"), render: get("render"), branch, open }
 }
 
 pub fn parse(text: &str) -> Hardware {

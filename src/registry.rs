@@ -16,6 +16,7 @@ const BUILTIN: &[(&str, &str)] = &[
     ("xe.conf", include_str!("../data/drivers.d/xe.conf")),
     ("amdgpu.conf", include_str!("../data/drivers.d/amdgpu.conf")),
     ("radeon.conf", include_str!("../data/drivers.d/radeon.conf")),
+    ("virtio_gpu.conf", include_str!("../data/drivers.d/virtio_gpu.conf")),
     ("nouveau.conf", include_str!("../data/drivers.d/nouveau.conf")),
     ("nvidia.conf", include_str!("../data/drivers.d/nvidia.conf")),
     ("nvidia-open.conf", include_str!("../data/drivers.d/nvidia-open.conf")),
@@ -37,6 +38,8 @@ pub struct Driver {
     /// KEY=VALUE for graphical sessions
     pub env: Vec<String>,
     unsupported: String,
+    /// why it cannot draw on a GPU with `render=none`
+    no3d: String,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -83,6 +86,7 @@ fn parse(text: &str) -> Result<Driver, String> {
                 d.env.push(v.to_string());
             }
             "unsupported" => d.unsupported = v.replace('\t', " "),
+            "no3d" => d.no3d = v.replace('\t', " "),
             k => return Err(bad(&format!("unknown key '{}'", k))),
         }
     }
@@ -121,7 +125,9 @@ impl Driver {
     }
     /// Why this kernel cannot run it, if it cannot.
     fn obstacle(&self, hw: &Hardware, g: Option<&Gpu>) -> Option<String> {
-        if self.kernel.is_empty() || hw.drivers.contains(&self.kernel) { return None; }
+        if self.kernel.is_empty() { return None; }
+        if g.is_some_and(|g| g.driver == self.kernel && g.render == "none") { return Some(if self.no3d.is_empty() { String::from("The driver has no 3D on this GPU.") } else { self.no3d.clone() }); }
+        if hw.drivers.contains(&self.kernel) { return None; }
         if self.unsupported.is_empty() { return Some(format!("FreeTNU's kernel has no '{}' driver.", self.kernel)); }
         let branch = g.map_or("", |g| g.branch);
         Some(if branch.is_empty() { self.unsupported.replace(" (branch {branch})", "").replace("{branch}", "unknown") } else { self.unsupported.replace("{branch}", branch) })
@@ -147,8 +153,9 @@ pub fn choices<'a>(reg: &'a [Driver], hw: &Hardware, g: Option<&Gpu>) -> Vec<Cho
 }
 
 /// The driver for the kernel driver that runs `g` now, if the registry has
-/// one: what an unconfigured system uses.
+/// one and it draws: what an unconfigured system uses.
 pub fn running<'a>(reg: &'a [Driver], g: &Gpu) -> Option<&'a Driver> {
+    if g.render == "none" { return None; }
     reg.iter().filter(|d| !d.kernel.is_empty() && d.kernel == g.driver && d.covers(g)).max_by_key(|d| d.priority)
 }
 

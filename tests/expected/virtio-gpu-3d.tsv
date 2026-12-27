@@ -1,0 +1,2 @@
+00:02.0	virtio	virtio-gpu	virtio_gpu	virtio-gpu (virtual machines; the host's graphics card draws)	recommended	mesa-dri-gallium mesa-egl mesa-gbm mesa-gl mesa-gles mesa-utils	
+00:02.0	virtio	virtio-gpu	software	Software rendering (Mesa llvmpipe and lavapipe)	available	mesa-dri-gallium mesa-egl mesa-gbm mesa-gl mesa-gles mesa-utils vulkan-loader mesa-vulkan-swrast vulkan-tools	

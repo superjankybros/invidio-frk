@@ -1,0 +1,2 @@
+00:02.0	virtio	virtio-gpu	software	Software rendering (Mesa llvmpipe and lavapipe)	recommended	mesa-dri-gallium mesa-egl mesa-gbm mesa-gl mesa-gles mesa-utils vulkan-loader mesa-vulkan-swrast vulkan-tools	
+00:02.0	virtio	virtio-gpu	virtio_gpu	virtio-gpu (virtual machines; the host's graphics card draws)	unsupported	mesa-dri-gallium mesa-egl mesa-gbm mesa-gl mesa-gles mesa-utils	The host offers this virtual machine no 3D. QEMU: -device virtio-vga-gl with -display gtk,gl=on; virt-manager: Video virtio with 3D acceleration, Display Spice with OpenGL.

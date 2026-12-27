@@ -305,6 +305,7 @@ pub fn automatic<'a>(reg: &'a [Driver], hw: &Hardware) -> Option<Selection<'a>> 
     match registry::running(reg, g) {
         Some(d) => Some(Selection { driver: d, why: format!("the kernel's {} driver runs {} [{}]", d.kernel, g.addr, g.id), problem: None }),
         None if g.driver.is_empty() || g.driver == "none" || g.driver == "simpledrm" => soft(format!("no GPU driver runs {} [{}]: the display is the firmware framebuffer", g.addr, g.id), None),
+        None if g.render == "none" => soft(format!("the kernel's {} driver runs {} [{}] without 3D", g.driver, g.addr, g.id), None),
         // a kernel driver the registry does not know: Mesa cannot be told
         // what to do with it
         None => soft(format!("the kernel's {} driver runs {} [{}], and invidio has no settings for it", g.driver, g.addr, g.id), None),

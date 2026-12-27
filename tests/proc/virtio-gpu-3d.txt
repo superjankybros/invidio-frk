@@ -1,0 +1,4 @@
+drivers: simpledrm nvidia virtio_gpu
+policy: auto
+gpu: 00:02.0 vendor=virtio id=1af4:1050 family="virtio-gpu" gen=0 boot_display=1 power=? driver=virtio_gpu render=host
+backlight: method=none level=0 max=0
